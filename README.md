@@ -1,6 +1,19 @@
+---
+title: StreamSearch
+emoji: 🔎
+colorFrom: indigo
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
+<!-- The YAML block above configures the Hugging Face Space (Docker SDK). It is
+     ignored by normal Markdown viewers. See DEPLOY.md. -->
+
 # StreamSearch — Real-Time Semantic Search over a Streaming Corpus
 
-> **🔗 Live demo:** _coming in Phase 1_ · **📹 Pipeline video:** _coming in Phase 4_
+> **🔗 Live demo:** _deploy with `DEPLOY.md` (needs a free HF account)_ · **📹 Pipeline video:** _coming in Phase 4_
 
 Documents stream through **Kafka**, are processed and embedded by **Spark
 Structured Streaming**, and land in **Cassandra** (metadata) and a **Qdrant**
@@ -49,12 +62,36 @@ used by both the live consumer and the Spark job.
 ```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m pytest -q          # Phase 0 tests
+.venv\Scripts\python.exe -m pytest -q                 # tests
+
+# Run the live demo locally (builds the index once, then FastAPI + Streamlit):
+.venv\Scripts\python.exe scripts\build_index.py
+.venv\Scripts\python.exe app\dev.py                   # UI at http://localhost:8501
 ```
 
 > **Note:** built and pinned for **Python 3.11**. `make` targets mirror these
 > commands and run on the Linux demo/proof hosts; on Windows either install
 > `make` or run the `.venv\Scripts\python.exe ...` commands directly.
+
+## Configuration (env vars)
+
+The same app runs embedded-local or against managed cloud services (Option B)
+with no code changes:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `QDRANT_URL` / `QDRANT_API_KEY` | _unset_ | If set, use **Qdrant Cloud**; else embedded on-disk Qdrant baked into the image |
+| `PREBUILT_DIR` | `app/prebuilt` | Where the baked index lives |
+| `CORPUS_PATH` | `data/corpus_sample.jsonl` | Source corpus for `build_index.py` |
+| `APP_API_URL` | `http://localhost:8000` | Where the Streamlit UI reaches the FastAPI service |
+| `VIDEO_URL` | _unset_ | Proof-tier video embedded in the UI (Phase 4) |
+
+## Deploy the live demo
+
+The self-contained Docker image bakes the index in, so the Space is never empty
+after a restart. See **[DEPLOY.md](DEPLOY.md)** for one-time Hugging Face Spaces
+setup (needs a free HF account). No cloud services are required for the Phase 1
+demo; the Qdrant Cloud / Astra / Kafka wiring comes online in Phases 2–3.
 
 ## Corpus
 
@@ -72,7 +109,7 @@ delivery. This is a portfolio piece, not a production platform.
 ## Status
 
 - [x] Phase 0 — shared search core + tests
-- [ ] Phase 1 — demo tier deployed (live URL)
+- [x] Phase 1 — demo tier built (FastAPI + Streamlit, baked index, Docker); deploy via DEPLOY.md
 - [ ] Phase 2 — Kafka + producer
 - [ ] Phase 3 — Spark → Cassandra + Qdrant
 - [ ] Phase 4 — unify + record video

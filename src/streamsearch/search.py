@@ -113,6 +113,21 @@ class HybridSearcher:
         log.info("Indexed %d docs (total %d)", len(docs), len(self._ids))
         return len(docs)
 
+    # --- persistence of the lexical (BM25) side -----------------------------
+    # Qdrant persists vectors itself (on-disk path or cloud). BM25 lives in
+    # memory, so build_index.py exports its state and the app rehydrates it at
+    # startup without re-embedding.
+    def export_lexical(self) -> dict:
+        return {"ids": self._ids, "tokens": self._corpus_tokens, "meta": self._meta}
+
+    def hydrate(self, ids: list[str], tokens: list[list[str]], meta: dict) -> None:
+        """Restore the BM25 side from exported state (no embedding/upsert)."""
+        self._ids = list(ids)
+        self._corpus_tokens = [list(t) for t in tokens]
+        self._meta = dict(meta)
+        self._bm25 = BM25Okapi(self._corpus_tokens) if self._corpus_tokens else None
+        log.info("Hydrated lexical index with %d docs", len(self._ids))
+
     # --- query --------------------------------------------------------------
     def search(self, query: str, top_k: int = 10, candidates: int = 50) -> list[SearchResult]:
         dense_ids = self._dense_search(query, candidates)
