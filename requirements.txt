@@ -1,0 +1,19 @@
+# --- Core: shared embed + search (Phase 0), reused by both tiers ---
+sentence-transformers==3.0.1
+qdrant-client==1.9.2
+rank-bm25==0.2.2
+numpy==1.26.4
+
+# --- Demo tier (Phase 1): FastAPI + Streamlit ---
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+streamlit==1.36.0
+pydantic==2.7.4
+
+# --- Proof tier (Phases 2-3): Kafka producer, Spark, Cassandra ---
+confluent-kafka==2.4.0
+pyspark==3.5.1
+cassandra-driver==3.29.1
+
+# --- Tests (Phase 5) ---
+pytest==8.2.2

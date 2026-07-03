@@ -1,0 +1,6 @@
+{"id": "d1", "title": "Transformer models for language", "text": "Attention based neural networks have transformed natural language processing and machine translation.", "source": "test"}
+{"id": "d2", "title": "Convolutional networks for vision", "text": "Deep convolutional neural networks achieve strong results on image classification benchmarks.", "source": "test"}
+{"id": "d3", "title": "Distributed stream processing", "text": "Apache Kafka and Spark Structured Streaming enable scalable real time data pipelines.", "source": "test"}
+{"id": "d4", "title": "Vector databases and search", "text": "Approximate nearest neighbor indexes like HNSW power fast semantic vector search at scale.", "source": "test"}
+{"id": "d5", "title": "Reinforcement learning basics", "text": "An agent learns a policy by maximizing cumulative reward through interaction with an environment.", "source": "test"}
+{"id": "d6", "title": "Cassandra wide column store", "text": "Cassandra is a distributed NoSQL database offering tunable consistency and high write throughput.", "source": "test"}

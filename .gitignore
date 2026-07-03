@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Model caches (large; downloaded at runtime)
+.cache/
+models/
+*.safetensors
+
+# Baked demo index snapshots (rebuilt via scripts/build_index.py)
+app/prebuilt/*
+!app/prebuilt/.gitkeep
+
+# Local infra volumes / data
+qdrant_storage/
+cassandra_data/
+redpanda_data/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
