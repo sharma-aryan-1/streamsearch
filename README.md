@@ -13,7 +13,7 @@ pinned: false
 
 # StreamSearch — Real-Time Semantic Search over a Streaming Corpus
 
-> **🔗 Live demo:** _deploy with `DEPLOY.md` (needs a free HF account)_ · **📹 Pipeline video:** _coming in Phase 4_
+> **🔗 [Live demo:](https://huggingface.co/spaces/sharmaaryan/streamsearch)** · **📹 Pipeline video:** _coming in Phase 4_
 
 Documents stream through **Kafka**, are processed and embedded by **Spark
 Structured Streaming**, and land in **Cassandra** (metadata) and a **Qdrant**
@@ -93,6 +93,18 @@ after a restart. See **[DEPLOY.md](DEPLOY.md)** for one-time Hugging Face Spaces
 setup (needs a free HF account). No cloud services are required for the Phase 1
 demo; the Qdrant Cloud / Astra / Kafka wiring comes online in Phases 2–3.
 
+## Proof tier (local streaming stack)
+
+```bash
+docker compose up -d                       # start Redpanda broker (+ console UI on :8080)
+python producer/produce.py --limit 300     # stream corpus rows into the `documents` topic
+docker exec streamsearch-redpanda rpk topic describe documents -p   # verify offsets
+```
+
+Redpanda is a Kafka-API-compatible broker (lighter than Kafka+Zookeeper for a
+local build). The producer keys each message by document id and serializes the
+record as JSON. Spark, Cassandra, and Qdrant join this compose file in Phase 3.
+
 ## Corpus
 
 `data/corpus_sample.jsonl` — a fixed set of **3,000 arXiv abstracts** (ML/CS)
@@ -110,7 +122,7 @@ delivery. This is a portfolio piece, not a production platform.
 
 - [x] Phase 0 — shared search core + tests
 - [x] Phase 1 — demo tier built (FastAPI + Streamlit, baked index, Docker); deploy via DEPLOY.md
-- [ ] Phase 2 — Kafka + producer
+- [x] Phase 2 — Kafka (Redpanda) broker + producer streaming the corpus
 - [ ] Phase 3 — Spark → Cassandra + Qdrant
 - [ ] Phase 4 — unify + record video
 - [ ] Phase 5 — tests, README, polish

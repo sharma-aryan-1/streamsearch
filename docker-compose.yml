@@ -1,0 +1,47 @@
+# Proof tier — the real streaming stack, run locally.
+# Phase 2 brings up the broker (Redpanda, Kafka-API compatible) + a console UI.
+# Phases 3 add cassandra, qdrant, and the spark job to this same file.
+name: streamsearch
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    container_name: streamsearch-redpanda
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --node-id=0
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+      - --pandaproxy-addr=internal://0.0.0.0:8082,external://0.0.0.0:18082
+      - --advertise-pandaproxy-addr=internal://redpanda:8082,external://localhost:18082
+      - --schema-registry-addr=internal://0.0.0.0:8081,external://0.0.0.0:18081
+    ports:
+      - "19092:19092"   # Kafka API (host access)
+      - "18081:18081"   # schema registry
+      - "18082:18082"   # pandaproxy (REST)
+      - "9644:9644"     # admin API
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Optional web UI to eyeball topics/messages (the "console consumer").
+  console:
+    image: redpandadata/console:v2.7.2
+    container_name: streamsearch-console
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+
+volumes:
+  redpanda_data:
