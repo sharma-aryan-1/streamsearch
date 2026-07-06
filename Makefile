@@ -8,7 +8,7 @@ ifeq ($(OS),Windows_NT)
 	PY = .venv/Scripts/python.exe
 endif
 
-.PHONY: setup test build-index demo produce stream record all
+.PHONY: setup test build-index demo up produce stream record all
 
 setup:            ## create venv deps
 	$(PY) -m pip install --upgrade pip
@@ -20,14 +20,17 @@ test:             ## run the test suite
 build-index:      ## build the baked-in demo index from the sample corpus
 	$(PY) scripts/build_index.py
 
-demo:             ## run the demo tier locally (FastAPI + Streamlit)
-	$(PY) -m streamlit run app/ui.py
+demo:             ## run the demo tier locally (FastAPI + Streamlit together)
+	$(PY) app/dev.py
+
+up:               ## start the proof-tier infra (redpanda, cassandra, qdrant)
+	docker compose up -d
 
 produce:          ## stream the corpus into the Kafka topic (proof tier)
 	$(PY) producer/produce.py
 
-stream:           ## run the Spark Structured Streaming job (proof tier)
-	$(PY) streaming/spark_job.py
+stream:           ## run the Spark Structured Streaming job (proof tier, containerized)
+	docker compose --profile stream up --build spark-job
 
 record:           ## print the proof-tier recording steps
 	@cat scripts/record_demo.md

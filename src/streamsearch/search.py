@@ -72,6 +72,7 @@ class HybridSearcher:
         self._corpus_tokens: list[list[str]] = []
         self._bm25: BM25Okapi | None = None
         self._meta: dict[str, dict] = {}
+        self._last_dense_payloads: dict[str, dict] = {}
 
     # --- index construction -------------------------------------------------
     def ensure_collection(self) -> None:
@@ -140,7 +141,10 @@ class HybridSearcher:
         ordered = sorted(fused.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
         results = []
         for doc_id, score in ordered:
-            meta = self._meta.get(doc_id, {})
+            # Prefer hydrated BM25 metadata; fall back to the payload Qdrant
+            # returned so search works against a bare Qdrant (proof/cloud tier)
+            # with no in-memory lexical index.
+            meta = self._meta.get(doc_id) or self._last_dense_payloads.get(doc_id, {})
             results.append(
                 SearchResult(
                     id=doc_id,
@@ -160,7 +164,19 @@ class HybridSearcher:
             collection_name=self.collection, query_vector=qvec, limit=limit,
             with_payload=True,
         )
-        return [h.payload.get("doc_id", str(h.id)) for h in hits]
+        ids = []
+        # Cache payloads from this query so search() can render title/text even
+        # when the BM25 metadata map is not hydrated.
+        self._last_dense_payloads = {}
+        for h in hits:
+            doc_id = h.payload.get("doc_id", str(h.id))
+            ids.append(doc_id)
+            self._last_dense_payloads[doc_id] = {
+                "title": h.payload.get("title", ""),
+                "text": h.payload.get("text", ""),
+                "source": h.payload.get("source", ""),
+            }
+        return ids
 
     def _bm25_search(self, query: str, limit: int) -> list[str]:
         if self._bm25 is None or not self._ids:

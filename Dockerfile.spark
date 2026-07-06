@@ -1,0 +1,34 @@
+# Spark Structured Streaming driver image for the proof tier.
+# Built on python:3.11-slim (matching the rest of the stack) + a JRE + the
+# pip `pyspark` package, rather than the official Spark image whose bundled
+# Python 3.8 conflicts with our pinned deps (numpy 1.26 needs py>=3.9).
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    HOME=/app \
+    HF_HOME=/app/.cache/huggingface \
+    PYSPARK_PYTHON=python3
+
+# JRE for Spark's JVM; procps provides `ps` which Spark shells out to.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends default-jre-headless procps \
+ && rm -rf /var/lib/apt/lists/*
+
+# Spark (via pip) + the embedding stack and store drivers for foreachBatch.
+RUN pip install --no-cache-dir \
+      pyspark==3.5.1 \
+      sentence-transformers==3.0.1 \
+      qdrant-client==1.9.2 \
+      cassandra-driver==3.29.1 \
+      numpy==1.26.4
+
+# Shared core + the streaming job.
+COPY src /app/src
+COPY streaming /app/streaming
+WORKDIR /app
+
+# Pre-resolve the Kafka connector into the Ivy cache ($HOME/.ivy2) at build time
+# so the real job starts fast and offline-capable.
+RUN python /app/streaming/_warm_packages.py || true
+
+CMD ["python", "/app/streaming/spark_job.py"]

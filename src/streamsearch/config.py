@@ -38,6 +38,11 @@ VIDEO_URL = os.getenv("VIDEO_URL", "")
 # services inside the compose network use redpanda:9092.
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:19092")
 
+# --- Proof tier: Cassandra --------------------------------------------------
+# In the compose network the host is "cassandra"; from the host it's localhost.
+CASSANDRA_HOST = os.getenv("CASSANDRA_HOST", "localhost")
+CASSANDRA_PORT = int(os.getenv("CASSANDRA_PORT", "9042"))
+
 
 def make_qdrant_client():
     """Build a QdrantClient for cloud (if QDRANT_URL) or embedded on-disk mode."""

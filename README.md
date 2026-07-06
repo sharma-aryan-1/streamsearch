@@ -96,14 +96,27 @@ demo; the Qdrant Cloud / Astra / Kafka wiring comes online in Phases 2–3.
 ## Proof tier (local streaming stack)
 
 ```bash
-docker compose up -d                       # start Redpanda broker (+ console UI on :8080)
+docker compose up -d                       # infra: Redpanda + Cassandra + Qdrant (+ console UI :8080)
 python producer/produce.py --limit 300     # stream corpus rows into the `documents` topic
-docker exec streamsearch-redpanda rpk topic describe documents -p   # verify offsets
+docker compose --profile stream up --build spark-job   # Spark: Kafka -> embed -> Cassandra + Qdrant
 ```
 
 Redpanda is a Kafka-API-compatible broker (lighter than Kafka+Zookeeper for a
 local build). The producer keys each message by document id and serializes the
-record as JSON. Spark, Cassandra, and Qdrant join this compose file in Phase 3.
+record as JSON.
+
+The Spark Structured Streaming job (`streaming/spark_job.py`) reads the topic
+and, in a `foreachBatch` handler, **embeds the whole micro-batch once** (shared
+`embed.py`, never a per-row UDF), writes raw docs + metadata to **Cassandra**
+(plain `cassandra-driver`), and upserts vectors to **Qdrant**. Delivery is
+**at-least-once** (checkpointed); Cassandra/Qdrant writes are idempotent on
+document id, so replays are harmless. It runs containerized (`Dockerfile.spark`,
+Python 3.11 + pip `pyspark` + the Kafka connector jars baked into the Ivy cache)
+so no host-side Spark/Hadoop setup is needed. `AVAILABLE_NOW=true` (default)
+drains the backlog and exits; set it false for continuous ~5 s micro-batches.
+
+Ports: Qdrant is on host **6533** (remapped from 6333 to avoid clashing with
+other local Qdrant instances).
 
 ## Corpus
 
@@ -123,6 +136,6 @@ delivery. This is a portfolio piece, not a production platform.
 - [x] Phase 0 — shared search core + tests
 - [x] Phase 1 — demo tier built (FastAPI + Streamlit, baked index, Docker); deploy via DEPLOY.md
 - [x] Phase 2 — Kafka (Redpanda) broker + producer streaming the corpus
-- [ ] Phase 3 — Spark → Cassandra + Qdrant
+- [x] Phase 3 — Spark Structured Streaming → Cassandra + Qdrant (containerized)
 - [ ] Phase 4 — unify + record video
 - [ ] Phase 5 — tests, README, polish

@@ -65,6 +65,19 @@ def test_results_carry_per_stage_ranks(searcher):
     assert top.dense_rank is not None or top.bm25_rank is not None
 
 
+def test_search_renders_titles_from_payload_without_hydration(searcher):
+    # Proof/cloud tier: Qdrant holds payloads but the in-memory BM25 metadata
+    # map is empty. search() should still render title/text from the payload.
+    saved = searcher._meta
+    searcher._meta = {}
+    try:
+        results = searcher.search("neural attention for translation", top_k=3)
+        assert results
+        assert any(r.title for r in results)
+    finally:
+        searcher._meta = saved
+
+
 def test_ingested_doc_becomes_searchable(searcher):
     searcher.add_documents([
         Document(id="new1", title="Quantum computing",
