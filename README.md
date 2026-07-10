@@ -13,7 +13,7 @@ pinned: false
 
 # StreamSearch — Real-Time Semantic Search over a Streaming Corpus
 
-> **🔗 [Live demo:](https://huggingface.co/spaces/sharmaaryan/streamsearch)** · **📹 Pipeline video:** _coming in Phase 4_
+> **🔗 [Live demo](https://huggingface.co/spaces/sharmaaryan/streamsearch)** · **📹 Pipeline video:** _add the link here after recording — see [scripts/record_demo.md](scripts/record_demo.md)_
 
 Documents stream through **Kafka**, are processed and embedded by **Spark
 Structured Streaming**, and land in **Cassandra** (metadata) and a **Qdrant**
@@ -93,6 +93,23 @@ after a restart. See **[DEPLOY.md](DEPLOY.md)** for one-time Hugging Face Spaces
 setup (needs a free HF account). No cloud services are required for the Phase 1
 demo; the Qdrant Cloud / Astra / Kafka wiring comes online in Phases 2–3.
 
+## Demo video
+
+<!-- After recording (see scripts/record_demo.md), either:
+     1) commit docs/demo.mp4 and reference it here, or
+     2) paste an unlisted YouTube/Loom link below and set VIDEO_URL for the UI. -->
+
+_Pipeline walkthrough coming soon — recorded with the shot list in
+[scripts/record_demo.md](scripts/record_demo.md). It shows the producer → Kafka
+→ Spark → Cassandra + Qdrant flow, a live query returning a just-streamed
+document, and the demo site's ingest box updating results._
+
+Unify check — run the **same** hybrid search stack over the live streamed index:
+
+```bash
+python scripts/query_proof.py "support vector machine kernels"
+```
+
 ## Proof tier (local streaming stack)
 
 ```bash
@@ -137,5 +154,5 @@ delivery. This is a portfolio piece, not a production platform.
 - [x] Phase 1 — demo tier built (FastAPI + Streamlit, baked index, Docker); deploy via DEPLOY.md
 - [x] Phase 2 — Kafka (Redpanda) broker + producer streaming the corpus
 - [x] Phase 3 — Spark Structured Streaming → Cassandra + Qdrant (containerized)
-- [ ] Phase 4 — unify + record video
+- [~] Phase 4 — unify done (`scripts/query_proof.py`); video recording pending (see `scripts/record_demo.md`)
 - [ ] Phase 5 — tests, README, polish
