@@ -91,4 +91,5 @@ Hybrid search (BM25 + dense, fused via RRF) is served through this app.
     if VIDEO_URL:
         st.video(VIDEO_URL)
     else:
-        st.info("📹 Proof-tier pipeline video coming in Phase 4.")
+        st.info("📹 Proof-tier pipeline walkthrough: see docs/demo.mp4 in the repo "
+                "(set VIDEO_URL to embed it here).")

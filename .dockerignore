@@ -1,0 +1,25 @@
+# Keep the HF Spaces build context small. The Dockerfile copies only
+# src/ app/ data/ scripts/ explicitly, so nothing below is needed to build.
+.git
+.venv
+venv
+**/__pycache__
+*.py[cod]
+.pytest_cache
+
+# Baked index is rebuilt inside the image (scripts/build_index.py).
+app/prebuilt/*
+!app/prebuilt/.gitkeep
+
+# Docs, media, local infra, and the proof tier are not part of the demo image.
+docs
+tests
+streaming
+producer
+docker-compose.yml
+Dockerfile.spark
+*.mp4
+*.log
+.DS_Store
+.idea
+.vscode
