@@ -12,7 +12,15 @@ then the live demo site. Keep it tight; recruiters skim.
   docker compose up -d            # redpanda + cassandra + qdrant
   ```
   Wait until `docker compose ps` shows cassandra **healthy** (~60 s).
-- Have four terminals (or panes) ready in the repo, venv activated.
+- Have four terminals (or panes) ready in the repo with the **venv active** —
+  the Python commands below need the project deps (`confluent-kafka`, etc.):
+  ```powershell
+  .venv\Scripts\Activate.ps1        # Windows PowerShell
+  # source .venv/bin/activate       # macOS/Linux
+  ```
+  If activation is blocked by execution policy, either run
+  `Set-ExecutionPolicy -Scope Process RemoteSigned` first, or skip activation
+  and call the interpreter directly: `.venv\Scripts\python.exe <script> ...`.
 - Optional: increase terminal font size for legibility.
 
 ## Recording tools
@@ -22,6 +30,10 @@ then the live demo site. Keep it tight; recruiters skim.
 - Export as MP4, 1080p, < 30 MB if you plan to commit it; otherwise upload
   unlisted to YouTube and embed the link (see below).
 
+> Command blocks below are written for **Windows PowerShell** (the recording
+> shell); bash/macOS equivalents are noted where they differ. Python commands
+> assume the **venv is active** (see prep) — otherwise call `.venv\Scripts\python.exe`.
+
 ## The shots
 
 1. **Architecture (5 s).** Show the README architecture diagram or the app's
@@ -30,26 +42,29 @@ then the live demo site. Keep it tight; recruiters skim.
    and Qdrant."
 
 2. **Start streaming (20 s).** Split screen:
-   - Terminal A — produce into Kafka:
-     ```bash
+   - Terminal A — produce into Kafka (venv active — see prep):
+     ```powershell
      python producer/produce.py --limit 300 --rate 100
      ```
-   - Terminal B — run the Spark job; let the log line land on camera:
-     ```bash
-     docker compose --profile stream up spark-job
+   - Terminal B — run the Spark job; let the log line land on camera. The
+     `--build` is needed the first time (and after any code change):
+     ```powershell
+     docker compose --profile stream up --build spark-job
      ```
-     Point at: `INFO Batch 0: wrote 300 docs to Cassandra + Qdrant`.
+     Point at: `INFO Batch N: wrote 300 docs to Cassandra + Qdrant`, then
+     `INFO Stream finished.` and a clean `exited with code 0`.
 
 3. **Prove both stores populated (15 s).**
-   ```bash
-   docker exec streamsearch-cassandra cqlsh -e \
-     "SELECT count(*) FROM streamsearch.documents;"
-   curl -s http://localhost:6533/collections/documents | jq .result.points_count
+   ```powershell
+   docker exec streamsearch-cassandra cqlsh -e "SELECT count(*) FROM streamsearch.documents;"
+   (Invoke-RestMethod http://localhost:6533/collections/documents).result.points_count
    ```
-   Show 300 in each.
+   Show 300 in each. (bash/macOS: `curl -s http://localhost:6533/collections/documents | jq .result.points_count`
+   — needs `jq`; in PowerShell use `curl.exe`, since bare `curl` is an alias for
+   `Invoke-WebRequest`.)
 
 4. **Query the streamed index with the same search stack (20 s).**
-   ```bash
+   ```powershell
    python scripts/query_proof.py "support vector machine kernels"
    ```
    Point at a result whose `dense_rank` and `bm25_rank` differ (e.g. dense 10 /
